@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Simple Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #f3f4f6;
+      padding: 1rem;
+    }
+
+    .calculator {
+      background: #ffffff;
+      width: 100%;
+      max-width: 380px;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      color: #111827;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .input-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #374151;
+      margin-bottom: 0.375rem;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 1rem;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="number"]:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.625rem;
+      margin: 1.25rem 0;
+    }
+
+    button {
+      padding: 0.75rem;
+      font-size: 1.25rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .op-btn {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .op-btn:hover {
+      background-color: #1d4ed8;
+    }
+
+    .clear-btn {
+      width: 100%;
+      background-color: #e5e7eb;
+      color: #374151;
+      font-size: 0.95rem;
+      padding: 0.65rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .clear-btn:hover {
+      background-color: #d1d5db;
+    }
+
+    .result-box {
+      padding: 1rem;
+      border-radius: 8px;
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      text-align: center;
+      min-height: 3.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #result {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .result-box.error {
+      background-color: #fef2f2;
+      border-color: #fecaca;
+    }
+
+    .result-box.error #result {
+      color: #dc2626;
+    }
+
+    .result-box.success {
+      background-color: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .result-box.success #result {
+      color: #1e40af;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <h1>Simple Calculator</h1>
+
+    <div class="input-group">
+      <label for="num1">First Number</label>
+      <input type="number" id="num1" placeholder="Enter first number" step="any" />
+    </div>
+
+    <div class="input-group">
+      <label for="num2">Second Number</label>
+      <input type="number" id="num2" placeholder="Enter second number" step="any" />
+    </div>
+
+    <div class="buttons">
+      <button type="button" class="op-btn" id="addBtn" title="Add">+</button>
+      <button type="button" class="op-btn" id="subBtn" title="Subtract">&minus;</button>
+      <button type="button" class="op-btn" id="mulBtn" title="Multiply">&times;</button>
+      <button type="button" class="op-btn" id="divBtn" title="Divide">&divide;</button>
+    </div>
+
+    <button type="button" class="clear-btn" id="clearBtn">Clear</button>
+
+    <div class="result-box" id="resultBox">
+      <span id="result">Result will appear here</span>
+    </div>
+  </div>
+
+  <script>
+    // Select DOM elements
+    const num1Input = document.getElementById("num1");
+    const num2Input = document.getElementById("num2");
+    const resultText = document.getElementById("result");
+    const resultBox = document.getElementById("resultBox");
+
+    const addBtn = document.getElementById("addBtn");
+    const subBtn = document.getElementById("subBtn");
+    const mulBtn = document.getElementById("mulBtn");
+    const divBtn = document.getElementById("divBtn");
+    const clearBtn = document.getElementById("clearBtn");
+
+    // Separate functions for each calculation
+    function add(a, b) {
+      return a + b;
+    }
+
+    function subtract(a, b) {
+      return a - b;
+    }
+
+    function multiply(a, b) {
+      return a * b;
+    }
+
+    function divide(a, b) {
+      if (b === 0) {
+        return null; // Prevent division by zero
+      }
+      return a / b;
+    }
+
+    // Helper function to validate inputs and return numbers
+    function getValidatedNumbers() {
+      const value1 = num1Input.value.trim();
+      const value2 = num2Input.value.trim();
+
+      if (value1 === "" || value2 === "") {
+        displayMessage("Please enter both numbers.", "error");
+        return null;
+      }
+
+      const a = parseFloat(value1);
+      const b = parseFloat(value2);
+
+      if (isNaN(a) || isNaN(b)) {
+        displayMessage("Please enter valid numbers.", "error");
+        return null;
+      }
+
+      return { a, b };
+    }
+
+    // Helper function to update the DOM with the result or error
+    function displayMessage(message, type = "") {
+      resultText.textContent = message;
+      resultBox.classList.remove("error", "success");
+      if (type) {
+        resultBox.classList.add(type);
+      }
+    }
+
+    // Event listeners using addEventListener()
+    addBtn.addEventListener("click", function () {
+      const numbers = getValidatedNumbers();
+      if (!numbers) return;
+      const result = add(numbers.a, numbers.b);
+      displayMessage(`Result: ${result}`, "success");
+    });
+
+    subBtn.addEventListener("click", function () {
+      const numbers = getValidatedNumbers();
+      if (!numbers) return;
+      const result = subtract(numbers.a, numbers.b);
+      displayMessage(`Result: ${result}`, "success");
+    });
+
+    mulBtn.addEventListener("click", function () {
+      const numbers = getValidatedNumbers();
+      if (!numbers) return;
+      const result = multiply(numbers.a, numbers.b);
+      displayMessage(`Result: ${result}`, "success");
+    });
+
+    divBtn.addEventListener("click", function () {
+      const numbers = getValidatedNumbers();
+      if (!numbers) return;
+
+      const result = divide(numbers.a, numbers.b);
+      if (result === null) {
+        displayMessage("Error: Cannot divide by zero.", "error");
+      } else {
+        displayMessage(`Result: ${result}`, "success");
+      }
+    });
+
+    clearBtn.addEventListener("click", function () {
+      num1Input.value = "";
+      num2Input.value = "";
+      displayMessage("Result will appear here");
+      num1Input.focus();
+    });
+  </script>
+</body>
+</html>
